@@ -1,0 +1,50 @@
+{
+  "type": "FeatureCollection",
+  "name": "infraestructura_critica",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "tipo": "Hospital",
+        "nombre": "Hospital San Martín",
+        "capacidad": 800
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-57.9320, -34.9096]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tipo": "Comisaría",
+        "nombre": "Comisaría Primera",
+        "telefono": "221-480-1000"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-57.9570, -34.9205]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tipo": "Centro Logístico",
+        "nombre": "Base Municipal Operativa",
+        "personal": 120
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-57.9650, -34.9300],
+            [-57.9600, -34.9300],
+            [-57.9600, -34.9350],
+            [-57.9650, -34.9350],
+            [-57.9650, -34.9300]
+          ]
+        ]
+      }
+    }
+  ]
+}

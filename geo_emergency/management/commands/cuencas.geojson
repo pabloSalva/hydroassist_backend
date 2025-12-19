@@ -1,0 +1,97 @@
+{
+  "type": "FeatureCollection",
+  "name": "cuencas",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Cuenca Arroyo del Gato",
+        "atributos": {
+          "pendiente_media": 1.8,
+          "superficie_km2": 45.1
+        }
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-57.9800, -34.9000],
+            [-57.9300, -34.9000],
+            [-57.9300, -34.9400],
+            [-57.9800, -34.9400],
+            [-57.9800, -34.9000]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Cuenca Arroyo Regimiento",
+        "atributos": {
+          "pendiente_media": 1.2,
+          "superficie_km2": 22.7
+        }
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-57.9700, -34.9400],
+            [-57.9400, -34.9400],
+            [-57.9400, -34.9700],
+            [-57.9700, -34.9700],
+            [-57.9700, -34.9400]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Cuenca Arroyo Maldonado",
+        "atributos": {
+          "pendiente_media": 2.1,
+          "superficie_km2": 31.4
+        }
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-57.9600, -34.9100],
+            [-57.9300, -34.9100],
+            [-57.9300, -34.9300],
+            [-57.9600, -34.9300],
+            [-57.9600, -34.9100]
+          ]
+        ]
+      }
+    },
+    {
+			"type": "Feature",
+			"properties": {
+					"nombre": "Cuenca Arroyo El Pescado",
+					"atributos": {
+					"pendiente_media": 0.9,
+					"superficie_km2": 120.6,
+					"municipios": ["La Plata", "Berisso"],
+					"tipo": "periurbana-rural",
+					"observaciones": "Zona de humedales y escurrimiento lento; alta vulnerabilidad ante eventos de lluvia prolongada"
+					}
+			},
+			"geometry": {
+					"type": "Polygon",
+					"coordinates": [
+					[
+							[-57.9000, -34.8800],
+							[-57.8500, -34.8800],
+							[-57.8500, -34.9400],
+							[-57.9000, -34.9400],
+							[-57.9000, -34.8800]
+					]
+					]
+			}
+		}
+  ]
+}

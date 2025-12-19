@@ -1,0 +1,45 @@
+{
+  "type": "FeatureCollection",
+  "name": "refugios",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Refugio Plaza Moreno",
+        "direccion": "Calle 12 y 51",
+        "capacidad": 250,
+        "contacto": "221-400-1111"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-57.9548, -34.9214]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Refugio Club Circunvalación",
+        "direccion": "Av. 72 e/ 13 y 14",
+        "capacidad": 120,
+        "contacto": "221-400-2222"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-57.9530, -34.9360]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Refugio Escuela Industrial",
+        "direccion": "Av. 1 y 58",
+        "capacidad": 300,
+        "contacto": "221-400-3333"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-57.9370, -34.9090]
+      }
+    }
+  ]
+}

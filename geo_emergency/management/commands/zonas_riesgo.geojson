@@ -1,0 +1,397 @@
+{
+  "type": "FeatureCollection",
+  "name": "zonas_riesgo",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Arroyo del Gato - Zona Alta (desembocadura)",
+        "nivel": "Alto",
+        "cuenca": "Cuenca Arroyo del Gato",
+        "fuente": "sintetico",
+        "descripcion": "Zona baja cerca de la desembocadura, alta probabilidad de anegamiento",
+        "poblacion_aprox": 15000
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-57.9750, -34.9350],
+            [-57.9650, -34.9350],
+            [-57.9650, -34.9400],
+            [-57.9750, -34.9400],
+            [-57.9750, -34.9350]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Arroyo del Gato - Zona Media (sector urbano)",
+        "nivel": "Medio",
+        "cuenca": "Cuenca Arroyo del Gato",
+        "fuente": "sintetico",
+        "descripcion": "Zona urbana con drenaje limitado",
+        "poblacion_aprox": 22000
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-57.9700, -34.9100],
+            [-57.9550, -34.9100],
+            [-57.9550, -34.9200],
+            [-57.9700, -34.9200],
+            [-57.9700, -34.9100]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Arroyo del Gato - Zona Baja (cabecera)",
+        "nivel": "Bajo",
+        "cuenca": "Cuenca Arroyo del Gato",
+        "fuente": "sintetico",
+        "descripcion": "Zona alta de la cuenca con buen drenaje natural",
+        "poblacion_aprox": 8000
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-57.9500, -34.9000],
+            [-57.9350, -34.9000],
+            [-57.9350, -34.9080],
+            [-57.9500, -34.9080],
+            [-57.9500, -34.9000]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Arroyo del Gato - Canal principal Alto Riesgo",
+        "nivel": "Alto",
+        "cuenca": "Cuenca Arroyo del Gato",
+        "fuente": "sintetico",
+        "descripcion": "Área adyacente al canal principal, riesgo de desborde",
+        "poblacion_aprox": 12000
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-57.9600, -34.9220],
+            [-57.9500, -34.9220],
+            [-57.9500, -34.9300],
+            [-57.9600, -34.9300],
+            [-57.9600, -34.9220]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Arroyo Regimiento - Zona crítica sur",
+        "nivel": "Alto",
+        "cuenca": "Cuenca Arroyo Regimiento",
+        "fuente": "sintetico",
+        "descripcion": "Zona baja con infraestructura de drenaje insuficiente",
+        "poblacion_aprox": 18000
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-57.9650, -34.9650],
+            [-57.9500, -34.9650],
+            [-57.9500, -34.9700],
+            [-57.9650, -34.9700],
+            [-57.9650, -34.9650]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Arroyo Regimiento - Zona media este",
+        "nivel": "Medio",
+        "cuenca": "Cuenca Arroyo Regimiento",
+        "fuente": "sintetico",
+        "descripcion": "Área urbanizada con drenaje moderado",
+        "poblacion_aprox": 13500
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-57.9550, -34.9500],
+            [-57.9400, -34.9500],
+            [-57.9400, -34.9600],
+            [-57.9550, -34.9600],
+            [-57.9550, -34.9500]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Arroyo Regimiento - Zona baja oeste",
+        "nivel": "Bajo",
+        "cuenca": "Cuenca Arroyo Regimiento",
+        "fuente": "sintetico",
+        "descripcion": "Zona elevada con buena evacuación de agua",
+        "poblacion_aprox": 6000
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-57.9700, -34.9400],
+            [-57.9600, -34.9400],
+            [-57.9600, -34.9480],
+            [-57.9700, -34.9480],
+            [-57.9700, -34.9400]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Arroyo Regimiento - Sector industrial medio riesgo",
+        "nivel": "Medio",
+        "cuenca": "Cuenca Arroyo Regimiento",
+        "fuente": "sintetico",
+        "descripcion": "Zona industrial con impermeabilización del suelo",
+        "poblacion_aprox": 5000
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-57.9480, -34.9610],
+            [-57.9420, -34.9610],
+            [-57.9420, -34.9670],
+            [-57.9480, -34.9670],
+            [-57.9480, -34.9610]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Arroyo Maldonado - Cabecera norte",
+        "nivel": "Bajo",
+        "cuenca": "Cuenca Arroyo Maldonado",
+        "fuente": "sintetico",
+        "descripcion": "Zona alta con pendiente favorable",
+        "poblacion_aprox": 7500
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-57.9580, -34.9100],
+            [-57.9450, -34.9100],
+            [-57.9450, -34.9160],
+            [-57.9580, -34.9160],
+            [-57.9580, -34.9100]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Arroyo Maldonado - Centro urbano alto riesgo",
+        "nivel": "Alto",
+        "cuenca": "Cuenca Arroyo Maldonado",
+        "fuente": "sintetico",
+        "descripcion": "Zona densamente poblada con drenaje colapsado",
+        "poblacion_aprox": 25000
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-57.9550, -34.9180],
+            [-57.9400, -34.9180],
+            [-57.9400, -34.9260],
+            [-57.9550, -34.9260],
+            [-57.9550, -34.9180]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Arroyo Maldonado - Zona residencial media",
+        "nivel": "Medio",
+        "cuenca": "Cuenca Arroyo Maldonado",
+        "fuente": "sintetico",
+        "descripcion": "Barrio residencial con drenaje regular",
+        "poblacion_aprox": 16000
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-57.9380, -34.9120],
+            [-57.9320, -34.9120],
+            [-57.9320, -34.9200],
+            [-57.9380, -34.9200],
+            [-57.9380, -34.9120]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Arroyo Maldonado - Desembocadura sur alto riesgo",
+        "nivel": "Alto",
+        "cuenca": "Cuenca Arroyo Maldonado",
+        "fuente": "sintetico",
+        "descripcion": "Zona de confluencia con alto riesgo de inundación",
+        "poblacion_aprox": 11000
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-57.9500, -34.9270],
+            [-57.9380, -34.9270],
+            [-57.9380, -34.9300],
+            [-57.9500, -34.9300],
+            [-57.9500, -34.9270]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Arroyo El Pescado - Zona humedales norte alto riesgo",
+        "nivel": "Alto",
+        "cuenca": "Cuenca Arroyo El Pescado",
+        "fuente": "sintetico",
+        "descripcion": "Área de humedales con escurrimiento muy lento, alta retención de agua",
+        "poblacion_aprox": 3500
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-57.8950, -34.8800],
+            [-57.8750, -34.8800],
+            [-57.8750, -34.8950],
+            [-57.8950, -34.8950],
+            [-57.8950, -34.8800]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Arroyo El Pescado - Zona rural medio riesgo",
+        "nivel": "Medio",
+        "cuenca": "Cuenca Arroyo El Pescado",
+        "fuente": "sintetico",
+        "descripcion": "Área periurbana con campos y viviendas dispersas",
+        "poblacion_aprox": 2200
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-57.8800, -34.9000],
+            [-57.8600, -34.9000],
+            [-57.8600, -34.9150],
+            [-57.8800, -34.9150],
+            [-57.8800, -34.9000]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Arroyo El Pescado - Zona periurbana La Plata medio riesgo",
+        "nivel": "Medio",
+        "cuenca": "Cuenca Arroyo El Pescado",
+        "fuente": "sintetico",
+        "descripcion": "Transición urbana-rural con infraestructura básica",
+        "poblacion_aprox": 8500
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-57.8950, -34.9200],
+            [-57.8750, -34.9200],
+            [-57.8750, -34.9350],
+            [-57.8950, -34.9350],
+            [-57.8950, -34.9200]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Arroyo El Pescado - Zona Berisso alto riesgo",
+        "nivel": "Alto",
+        "cuenca": "Cuenca Arroyo El Pescado",
+        "fuente": "sintetico",
+        "descripcion": "Área urbana de Berisso cercana al curso de agua, topografía baja",
+        "poblacion_aprox": 14000
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-57.8650, -34.9250],
+            [-57.8500, -34.9250],
+            [-57.8500, -34.9400],
+            [-57.8650, -34.9400],
+            [-57.8650, -34.9250]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Arroyo El Pescado - Zona agrícola bajo riesgo",
+        "nivel": "Bajo",
+        "cuenca": "Cuenca Arroyo El Pescado",
+        "fuente": "sintetico",
+        "descripcion": "Zona elevada de uso agrícola con buen drenaje natural",
+        "poblacion_aprox": 800
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-57.8700, -34.8850],
+            [-57.8550, -34.8850],
+            [-57.8550, -34.8980],
+            [-57.8700, -34.8980],
+            [-57.8700, -34.8850]
+          ]
+        ]
+      }
+    }
+  ]
+}
