@@ -7,6 +7,7 @@ urlpatterns = [
     # API endpoints principales
     path('geo/nearby/', views.nearby_locations, name='nearby_locations'),
     path('geo/risk/', views.risk_assessment, name='risk_assessment'),
+    path('risk-assessment/', views.risk_assessment, name='risk_assessment_alt'),  # Alias para frontend
     path('report/', views.EmergencyReportCreateView.as_view(), name='create_report'),
     path('reports/', views.EmergencyReportListView.as_view(), name='list_reports'),
     
@@ -21,6 +22,24 @@ urlpatterns = [
     path('map-data/', views.map_data, name='map_data'),
     path('shelters/near/', views.shelters_near, name='shelters_near'),
     path('risk-zones/', views.risk_zones_endpoint, name='risk_zones'),
+    path('watersheds/', views.watersheds_endpoint, name='watersheds'),
+    path('geo/watershed/', views.watershed_for_location, name='watershed_for_location'),
+
+    # CRUD completo de cuencas
+    path('cuencas/', views.WatershedListCreateView.as_view(), name='cuencas_list_create'),
+    path('cuencas/<int:pk>/', views.WatershedDetailView.as_view(), name='cuenca_detail'),
+
+    # CRUD completo de refugios
+    path('refugios/', views.ShelterListCreateView.as_view(), name='refugios_list_create'),
+    path('refugios/<int:pk>/', views.ShelterDetailView.as_view(), name='refugio_detail'),
+
+    # CRUD completo de zonas de riesgo
+    path('zonas-riesgo/', views.RiskZoneListCreateView.as_view(), name='zonas_riesgo_list_create'),
+    path('zonas-riesgo/<int:pk>/', views.RiskZoneDetailView.as_view(), name='zona_riesgo_detail'),
+
+    # CRUD completo de reportes de emergencia
+    path('emergencias/', views.EmergencyReportListCreateView.as_view(), name='emergencias_list_create'),
+    path('emergencias/<int:pk>/', views.EmergencyReportDetailView.as_view(), name='emergencia_detail'),
     
     # Endpoint para ubicación del usuario
     path('user-location/', views.user_location_endpoint, name='user_location'),

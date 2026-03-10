@@ -5,7 +5,7 @@ import json
 import os
 from django.core.management.base import BaseCommand
 from django.contrib.gis.geos import Point, Polygon
-from geo_emergency.models import Shelter, RiskZone
+from geo_emergency.models import Shelter, RiskZone, Watershed
 
 
 class Command(BaseCommand):
@@ -21,6 +21,11 @@ class Command(BaseCommand):
             '--zonas-riesgo',
             action='store_true',
             help='Cargar zonas de riesgo desde zonas_riesgo.geojson',
+        )
+        parser.add_argument(
+            '--cuencas',
+            action='store_true',
+            help='Cargar cuencas desde cuencas.geojson',
         )
         parser.add_argument(
             '--all',
@@ -42,10 +47,11 @@ class Command(BaseCommand):
         # Determinar qué cargar
         load_refugios = options['refugios'] or load_all
         load_zonas = options['zonas_riesgo'] or load_all
+        load_cuencas = options['cuencas'] or load_all
         
-        if not (load_refugios or load_zonas):
+        if not (load_refugios or load_zonas or load_cuencas):
             self.stdout.write(self.style.WARNING(
-                'No se especificó qué cargar. Usa --refugios, --zonas-riesgo o --all'
+                'No se especificó qué cargar. Usa --refugios, --zonas-riesgo, --cuencas o --all'
             ))
             return
         
@@ -56,6 +62,10 @@ class Command(BaseCommand):
         # Cargar zonas de riesgo
         if load_zonas:
             self.load_zonas_riesgo(base_dir, clear_data)
+        
+        # Cargar cuencas
+        if load_cuencas:
+            self.load_cuencas(base_dir, clear_data)
         
         self.stdout.write(self.style.SUCCESS('\n¡Datos cargados exitosamente!'))
 
@@ -174,6 +184,64 @@ class Command(BaseCommand):
                 updated_count += 1
                 self.stdout.write(
                     f'  ↻ Actualizada: {risk_zone.name} ({risk_zone.get_risk_level_display()})'
+                )
+        
+        self.stdout.write(self.style.SUCCESS(
+            f'\n  📊 Total: {created_count} creadas, {updated_count} actualizadas'
+        ))
+
+    def load_cuencas(self, base_dir, clear_data):
+        """Carga cuencas hidrográficas desde cuencas.geojson"""
+        self.stdout.write('\n🌊 Cargando cuencas hidrográficas...')
+        
+        if clear_data:
+            count = Watershed.objects.count()
+            Watershed.objects.all().delete()
+            self.stdout.write(self.style.WARNING(f'  - Eliminadas {count} cuencas existentes'))
+        
+        geojson_path = os.path.join(base_dir, 'cuencas.geojson')
+        
+        if not os.path.exists(geojson_path):
+            self.stdout.write(self.style.ERROR(f'  ❌ No se encontró el archivo: {geojson_path}'))
+            return
+        
+        with open(geojson_path, 'r', encoding='utf-8') as f:
+            data = json.load(f)
+        
+        created_count = 0
+        updated_count = 0
+        
+        for feature in data['features']:
+            props = feature['properties']
+            coords = feature['geometry']['coordinates']
+            atributos = props.get('atributos', {})
+            
+            # Crear Polygon (PostGIS)
+            polygon = Polygon(coords[0], srid=4326)
+            
+            # Buscar o crear cuenca
+            watershed, created = Watershed.objects.update_or_create(
+                nombre=props['nombre'],
+                defaults={
+                    'area': polygon,
+                    'pendiente_media': atributos.get('pendiente_media'),
+                    'superficie_km2': atributos.get('superficie_km2'),
+                    'municipios': atributos.get('municipios', []),
+                    'tipo': atributos.get('tipo', ''),
+                    'observaciones': atributos.get('observaciones', ''),
+                    'is_active': True,
+                }
+            )
+            
+            if created:
+                created_count += 1
+                self.stdout.write(self.style.SUCCESS(
+                    f'  ✓ Creada: {watershed.nombre} ({watershed.superficie_km2} km²)'
+                ))
+            else:
+                updated_count += 1
+                self.stdout.write(
+                    f'  ↻ Actualizada: {watershed.nombre} ({watershed.superficie_km2} km²)'
                 )
         
         self.stdout.write(self.style.SUCCESS(

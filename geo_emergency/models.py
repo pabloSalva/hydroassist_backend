@@ -226,3 +226,43 @@ class SystemAlert(models.Model):
         if self.affected_area:
             return list(self.affected_area.coords)
         return None
+
+
+class Watershed(models.Model):
+    """Modelo para cuencas hidrográficas"""
+    nombre = models.CharField(max_length=200, unique=True)
+    area = gis_models.PolygonField(srid=4326, help_text="Área de la cuenca (POLYGON)")
+    # Atributos técnicos
+    pendiente_media = models.FloatField(null=True, blank=True, help_text="Pendiente media en %")
+    superficie_km2 = models.FloatField(null=True, blank=True, help_text="Superficie en km²")
+    municipios = models.JSONField(default=list, blank=True, help_text="Lista de municipios")
+    tipo = models.CharField(max_length=100, blank=True, help_text="Tipo de cuenca (urbana/rural/mixta)")
+    observaciones = models.TextField(blank=True)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    class Meta:
+        verbose_name = "Cuenca Hidrográfica"
+        verbose_name_plural = "Cuencas Hidrográficas"
+        ordering = ['nombre']
+    
+    def __str__(self):
+        return self.nombre
+    
+    @property
+    def area_geojson(self):
+        """Devuelve el área en formato GeoJSON"""
+        if self.area:
+            return {
+                "type": "Polygon",
+                "coordinates": list(self.area.coords)
+            }
+        return None
+    
+    @property
+    def area_coordinates(self):
+        """Devuelve las coordenadas del área como lista de Python"""
+        if self.area:
+            return list(self.area.coords)
+        return None

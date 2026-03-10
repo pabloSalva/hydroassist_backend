@@ -1,7 +1,7 @@
 from rest_framework import serializers
 import json
 import math
-from .models import Shelter, RiskZone, EmergencyReport, SystemAlert
+from .models import Shelter, RiskZone, EmergencyReport, SystemAlert, Watershed
 
 
 class ShelterSerializer(serializers.ModelSerializer):
@@ -32,22 +32,332 @@ class ShelterListSerializer(serializers.ModelSerializer):
 
 
 class RiskZoneSerializer(serializers.ModelSerializer):
-    """Serializer para zonas de riesgo"""
+    """Serializer para zonas de riesgo con geometría PostGIS"""
     area_coordinates = serializers.ReadOnlyField()
+    area_geojson = serializers.ReadOnlyField()
     
     class Meta:
         model = RiskZone
         fields = '__all__'
 
 
+class WatershedSerializer(serializers.ModelSerializer):
+    """Serializer para cuencas hidrográficas con geometría PostGIS"""
+    area_coordinates = serializers.ReadOnlyField()
+    area_geojson = serializers.ReadOnlyField()
+    
+    class Meta:
+        model = Watershed
+        fields = '__all__'
+
+
+class WatershedCRUDSerializer(serializers.ModelSerializer):
+    """
+    Serializer para operaciones CRUD de cuencas hidrográficas.
+    Acepta la geometría en dos formatos de entrada:
+      - coordinates: [[lng, lat], ...]  (lista plana del anillo exterior)
+      - geometry: {"type": "Polygon", "coordinates": [[...]]}  (GeoJSON)
+    Devuelve la geometría a través de area_geojson y area_coordinates.
+    """
+    area_geojson = serializers.ReadOnlyField()
+    area_coordinates = serializers.ReadOnlyField()
+
+    coordinates = serializers.ListField(
+        child=serializers.ListField(child=serializers.FloatField()),
+        write_only=True,
+        required=False,
+        help_text="Anillo exterior del polígono como lista de [lng, lat]",
+    )
+    geometry = serializers.DictField(
+        write_only=True,
+        required=False,
+        help_text='Geometría GeoJSON: {"type": "Polygon", "coordinates": [[...]]}',
+    )
+
+    class Meta:
+        model = Watershed
+        fields = [
+            'id', 'nombre',
+            'pendiente_media', 'superficie_km2',
+            'municipios', 'tipo', 'observaciones',
+            'is_active', 'created_at', 'updated_at',
+            'area_geojson', 'area_coordinates',
+            # write-only
+            'coordinates', 'geometry',
+        ]
+        read_only_fields = ('id', 'created_at', 'updated_at')
+
+    def validate(self, data):
+        coordinates = data.get('coordinates')
+        geometry = data.get('geometry')
+        # Requerir geometría sólo en creación
+        if self.instance is None and not coordinates and not geometry:
+            raise serializers.ValidationError(
+                "Se requieren coordenadas. Usa 'coordinates' [[lng,lat],...] "
+                "o 'geometry' en formato GeoJSON Polygon."
+            )
+        return data
+
+    def _build_polygon(self, coordinates=None, geometry=None):
+        from django.contrib.gis.geos import Polygon as GEOSPolygon
+
+        if geometry:
+            if geometry.get('type') != 'Polygon':
+                raise serializers.ValidationError(
+                    {'geometry': "El tipo de geometría debe ser 'Polygon'."}
+                )
+            ring = geometry['coordinates'][0]
+        elif coordinates:
+            ring = coordinates
+        else:
+            return None
+
+        coords = [tuple(c) for c in ring]
+        # Cerrar el polígono si es necesario
+        if coords[0] != coords[-1]:
+            coords.append(coords[0])
+
+        try:
+            return GEOSPolygon(coords, srid=4326)
+        except Exception as exc:
+            raise serializers.ValidationError({'coordinates': f'Geometría inválida: {exc}'})
+
+    def create(self, validated_data):
+        coordinates = validated_data.pop('coordinates', None)
+        geometry = validated_data.pop('geometry', None)
+        polygon = self._build_polygon(coordinates, geometry)
+        if polygon is None:
+            raise serializers.ValidationError("Se requieren coordenadas válidas.")
+        validated_data['area'] = polygon
+        return super().create(validated_data)
+
+    def update(self, instance, validated_data):
+        coordinates = validated_data.pop('coordinates', None)
+        geometry = validated_data.pop('geometry', None)
+        if coordinates or geometry:
+            polygon = self._build_polygon(coordinates, geometry)
+            if polygon:
+                validated_data['area'] = polygon
+        return super().update(instance, validated_data)
+
+
+class ShelterCRUDSerializer(serializers.ModelSerializer):
+    """
+    Serializer CRUD para refugios.
+    La ubicación se puede enviar como:
+      - lat / lng  (write-only, formato numérico)
+      - location_geojson devuelve el punto en salida
+    """
+    location_geojson = serializers.ReadOnlyField()
+    is_available = serializers.ReadOnlyField()
+    availability_percentage = serializers.ReadOnlyField()
+
+    lat = serializers.FloatField(write_only=True, required=False,
+                                  min_value=-90, max_value=90,
+                                  help_text="Latitud del refugio")
+    lng = serializers.FloatField(write_only=True, required=False,
+                                  min_value=-180, max_value=180,
+                                  help_text="Longitud del refugio")
+
+    class Meta:
+        model = Shelter
+        fields = [
+            'id', 'name', 'address', 'capacity', 'current_occupancy',
+            'contact_phone', 'is_active', 'created_at', 'updated_at',
+            'location_geojson', 'is_available', 'availability_percentage',
+            # write-only
+            'lat', 'lng',
+        ]
+        read_only_fields = ('id', 'created_at', 'updated_at')
+
+    def validate(self, data):
+        if self.instance is None and 'lat' not in data and 'lng' not in data:
+            raise serializers.ValidationError(
+                "Se requieren 'lat' y 'lng' para crear un refugio."
+            )
+        return data
+
+    def _build_point(self, lat, lng):
+        from django.contrib.gis.geos import Point as GEOSPoint
+        return GEOSPoint(lng, lat, srid=4326)
+
+    def create(self, validated_data):
+        lat = validated_data.pop('lat', None)
+        lng = validated_data.pop('lng', None)
+        if lat is None or lng is None:
+            raise serializers.ValidationError("Se requieren 'lat' y 'lng'.")
+        validated_data['location'] = self._build_point(lat, lng)
+        return super().create(validated_data)
+
+    def update(self, instance, validated_data):
+        lat = validated_data.pop('lat', None)
+        lng = validated_data.pop('lng', None)
+        if lat is not None and lng is not None:
+            validated_data['location'] = self._build_point(lat, lng)
+        return super().update(instance, validated_data)
+
+
+class RiskZoneCRUDSerializer(serializers.ModelSerializer):
+    """
+    Serializer CRUD para zonas de riesgo.
+    La geometría se puede enviar como:
+      - coordinates: [[lng, lat], ...]
+      - geometry: {"type": "Polygon", "coordinates": [[...]]}  (GeoJSON)
+    """
+    area_geojson = serializers.ReadOnlyField()
+    area_coordinates = serializers.ReadOnlyField()
+
+    coordinates = serializers.ListField(
+        child=serializers.ListField(child=serializers.FloatField()),
+        write_only=True, required=False,
+        help_text="Anillo exterior del polígono como lista de [lng, lat]",
+    )
+    geometry = serializers.DictField(
+        write_only=True, required=False,
+        help_text='GeoJSON Polygon: {"type": "Polygon", "coordinates": [[...]]}',
+    )
+
+    class Meta:
+        model = RiskZone
+        fields = [
+            'id', 'name', 'risk_level', 'description', 'cuenca',
+            'poblacion_aprox', 'last_event_date', 'is_active',
+            'created_at', 'updated_at',
+            'area_geojson', 'area_coordinates',
+            # write-only
+            'coordinates', 'geometry',
+        ]
+        read_only_fields = ('id', 'created_at', 'updated_at')
+
+    def validate(self, data):
+        if self.instance is None and not data.get('coordinates') and not data.get('geometry'):
+            raise serializers.ValidationError(
+                "Se requiere geometría. Usa 'coordinates' [[lng,lat],...] "
+                "o 'geometry' en formato GeoJSON Polygon."
+            )
+        return data
+
+    def _build_polygon(self, coordinates=None, geometry=None):
+        from django.contrib.gis.geos import Polygon as GEOSPolygon
+        if geometry:
+            if geometry.get('type') != 'Polygon':
+                raise serializers.ValidationError(
+                    {'geometry': "El tipo de geometría debe ser 'Polygon'."}
+                )
+            ring = geometry['coordinates'][0]
+        elif coordinates:
+            ring = coordinates
+        else:
+            return None
+        coords = [tuple(c) for c in ring]
+        if coords[0] != coords[-1]:
+            coords.append(coords[0])
+        try:
+            return GEOSPolygon(coords, srid=4326)
+        except Exception as exc:
+            raise serializers.ValidationError({'coordinates': f'Geometría inválida: {exc}'})
+
+    def create(self, validated_data):
+        coordinates = validated_data.pop('coordinates', None)
+        geometry = validated_data.pop('geometry', None)
+        polygon = self._build_polygon(coordinates, geometry)
+        if polygon is None:
+            raise serializers.ValidationError("Se requieren coordenadas válidas.")
+        validated_data['area'] = polygon
+        return super().create(validated_data)
+
+    def update(self, instance, validated_data):
+        coordinates = validated_data.pop('coordinates', None)
+        geometry = validated_data.pop('geometry', None)
+        if coordinates or geometry:
+            polygon = self._build_polygon(coordinates, geometry)
+            if polygon:
+                validated_data['area'] = polygon
+        return super().update(instance, validated_data)
+
+
+class EmergencyReportCRUDSerializer(serializers.ModelSerializer):
+    """
+    Serializer CRUD para reportes de emergencia.
+    La ubicación se envía con 'lat' / 'lng' (write-only).
+    """
+    location_geojson = serializers.ReadOnlyField()
+
+    lat = serializers.FloatField(write_only=True, required=False,
+                                  min_value=-90, max_value=90,
+                                  help_text="Latitud del evento")
+    lng = serializers.FloatField(write_only=True, required=False,
+                                  min_value=-180, max_value=180,
+                                  help_text="Longitud del evento")
+
+    class Meta:
+        model = EmergencyReport
+        fields = [
+            'id', 'event_type', 'severity', 'status', 'address',
+            'description', 'reporter_name', 'reporter_phone', 'reporter_email',
+            'created_at', 'updated_at', 'resolved_at',
+            'location_geojson',
+            # write-only
+            'lat', 'lng',
+        ]
+        read_only_fields = ('id', 'created_at', 'updated_at', 'resolved_at')
+
+    def validate(self, data):
+        if self.instance is None and 'lat' not in data and 'lng' not in data:
+            raise serializers.ValidationError(
+                "Se requieren 'lat' y 'lng' para crear un reporte."
+            )
+        return data
+
+    def _build_point(self, lat, lng):
+        from django.contrib.gis.geos import Point as GEOSPoint
+        return GEOSPoint(lng, lat, srid=4326)
+
+    def create(self, validated_data):
+        lat = validated_data.pop('lat', None)
+        lng = validated_data.pop('lng', None)
+        if lat is None or lng is None:
+            raise serializers.ValidationError("Se requieren 'lat' y 'lng'.")
+        validated_data['location'] = self._build_point(lat, lng)
+        return super().create(validated_data)
+
+    def update(self, instance, validated_data):
+        lat = validated_data.pop('lat', None)
+        lng = validated_data.pop('lng', None)
+        if lat is not None and lng is not None:
+            validated_data['location'] = self._build_point(lat, lng)
+        return super().update(instance, validated_data)
+
+
 class EmergencyReportSerializer(serializers.ModelSerializer):
     """Serializer para reportes de emergencia"""
     location_geojson = serializers.ReadOnlyField()
+    # Aceptar latitude/longitude separados (desde el chatbot) como alternativa al campo location
+    latitude = serializers.FloatField(write_only=True, required=False)
+    longitude = serializers.FloatField(write_only=True, required=False)
     
     class Meta:
         model = EmergencyReport
         fields = '__all__'
         read_only_fields = ('created_at', 'updated_at', 'resolved_at')
+        extra_kwargs = {
+            'location': {'required': False},
+        }
+    
+    def create(self, validated_data):
+        """Crear el reporte construyendo el PointField desde lat/lon si es necesario"""
+        from django.contrib.gis.geos import Point
+        lat = validated_data.pop('latitude', None)
+        lon = validated_data.pop('longitude', None)
+        
+        if 'location' not in validated_data or validated_data['location'] is None:
+            if lat is not None and lon is not None:
+                validated_data['location'] = Point(lon, lat, srid=4326)
+            else:
+                # Default a Plaza Moreno si no hay coordenadas
+                validated_data['location'] = Point(-57.9536, -34.9205, srid=4326)
+        
+        return super().create(validated_data)
 
 
 class EmergencyReportGeoSerializer(serializers.ModelSerializer):
